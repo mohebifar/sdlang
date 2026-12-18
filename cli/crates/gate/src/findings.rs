@@ -4,14 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::time::Duration;
 
-use sdlang_apply::checks::{resolve_checks, run_input_digest, Closure};
+use sdlang_apply::checks::{Closure, resolve_checks, run_input_digest};
 use sdlang_apply::evidence::requirements;
 use sdlang_graph::loader::Project;
-use sdlang_plan::materialise::{materialise, Materialisation};
-use sdlang_plan::state::{declarations, file_digest, StateRecord, Store};
-use serde_json::{json, Value};
+use sdlang_plan::materialise::{Materialisation, materialise};
+use sdlang_plan::state::{StateRecord, Store, declarations, file_digest};
+use serde_json::{Value, json};
 
-use crate::currency::{requirement_status, Status};
+use crate::currency::{Status, requirement_status};
 use crate::error::{GResult, GateError};
 use crate::ownership::ownership_findings;
 

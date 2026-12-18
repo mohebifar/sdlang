@@ -4,8 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use sdlang_apply::{apply, ApplyOptions};
-use sdlang_gate::{check, CheckOptions, Finding};
+use sdlang_apply::{ApplyOptions, apply};
+use sdlang_gate::{CheckOptions, Finding, check};
 
 fn fixture(rel: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -134,9 +134,11 @@ fn a_hand_edit_is_drift_and_stales_the_closure() {
     let drift: Vec<&Finding> = findings.iter().filter(|f| f.kind == "drift").collect();
     assert_eq!(drift.len(), 1);
     assert_eq!(drift[0].subject, "notes/hello.txt");
-    assert!(drift[0]
-        .detail
-        .starts_with("hello#outputs.main: expected sha256:"));
+    assert!(
+        drift[0]
+            .detail
+            .starts_with("hello#outputs.main: expected sha256:")
+    );
     assert!(drift[0].detail.contains("actual sha256:"));
     // hello's test run read notes/hello.txt, so its evidence is stale.
     assert!(findings.iter().any(|f| f.kind == "evidence"
@@ -204,9 +206,11 @@ fn rerun_reproduces_recorded_runs() {
     fs::write(root.join("spec-packages/toy/FAIL"), "").unwrap();
     let findings = check(&o).unwrap();
     assert_eq!(failing(&findings), [("evidence", "hello#expect.greets")]);
-    assert!(findings
-        .iter()
-        .any(|f| f.detail == "rerun: case greets of hello#outputs.tests now fails"));
+    assert!(
+        findings
+            .iter()
+            .any(|f| f.detail == "rerun: case greets of hello#outputs.tests now fails")
+    );
     fs::remove_file(root.join("spec-packages/toy/FAIL")).unwrap();
     assert_eq!(snapshot(&root), before);
     assert!(!root.join(".spec/run/candidates/check-rerun").exists());

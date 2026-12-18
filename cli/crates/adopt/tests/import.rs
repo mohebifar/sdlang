@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use sdlang_adopt::{accept, propose};
-use sdlang_apply::{apply, ApplyOptions, Outcome};
+use sdlang_apply::{ApplyOptions, Outcome, apply};
 use sdlang_plan::state::Store;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn fixture() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixture/project")
@@ -282,18 +282,21 @@ fn collisions_block_acceptance() {
     let p = propose(&root, &["src/app/login".into()]).unwrap();
     assert_eq!(p.collisions.len(), 1, "{:?}", p.collisions);
     assert_eq!(p.collisions[0].0, "src/app/login/_parts/page.tsx");
-    assert!(p.collisions[0]
-        .1
-        .contains("auth.login (creation root parts)"));
+    assert!(
+        p.collisions[0]
+            .1
+            .contains("auth.login (creation root parts)")
+    );
     assert!(p.collisions[0].1.contains("auth.login_parts#outputs.page"));
     let err = accept(&root, &p).unwrap_err();
     assert!(err.message.contains("collision"));
     assert!(!root.join(".spec/import.json").exists());
     // Only what it was pointed at: tests/ was not, so login's test file is not claimed.
-    assert!(p
-        .unclaimed
-        .iter()
-        .any(|(a, s, _)| a == "auth.login" && s == "tests"));
+    assert!(
+        p.unclaimed
+            .iter()
+            .any(|(a, s, _)| a == "auth.login" && s == "tests")
+    );
 }
 
 #[test]

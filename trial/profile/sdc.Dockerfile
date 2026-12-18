@@ -3,7 +3,7 @@
 # containers mount the binary. Debian bookworm on both sides, so the glibc matches.
 #
 # docker build -f trial/profile/sdc.Dockerfile --output trial/profile/bin cli
-FROM rust:1.89-bookworm@sha256:948f9b08a66e7fe01b03a98ef1c7568292e07ec2e4fe90d88c07bb14563c84ff AS build
+FROM rust:1.100-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS build
 WORKDIR /src
 COPY . .
 RUN cargo build --release --locked --bin sdc

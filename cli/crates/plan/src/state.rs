@@ -5,9 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use sdlang_canon::{canonical, digest, digest_bytes, GraphDocuments};
+use sdlang_canon::{GraphDocuments, canonical, digest, digest_bytes};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::error::{PResult, PlanError};
 use crate::materialise::Materialisation;

@@ -10,7 +10,7 @@ says where each piece is and how the operator uses it.
 | `arms/strong/` | The strong arm's overlay: `docs/specs/tasks.md` and `about.md`, the same content as Markdown. The plain arm has no overlay. |
 | `acceptance/` | The acceptance tests: Playwright UI tests (`ui/`), Vitest contract tests (`contract/`), the table of when each test is active (`tests.json`, with the route map), the runner (`run.mjs`) and the E8 hand patch (`patches/e8.mjs`). Never copied into an arm. |
 | `profile/Dockerfile` | Profile `trial-v1`: `node:22` pinned by digest, pnpm 10.34.9 and the Chromium that Playwright 1.65.1 drives. |
-| `profile/sdc.Dockerfile` | The Linux build of `sdc` (Rust 1.89 on bookworm, pinned by digest), output to `profile/bin/`, which git ignores. Kept out of the profile image so every arm runs in the same image. |
+| `profile/sdc.Dockerfile` | The Linux build of `sdc` (Rust 1.100 on bookworm, pinned by digest), output to `profile/bin/`, which git ignores. Kept out of the profile image so every arm runs in the same image. |
 | `tools/make-arm.sh` | Makes one arm's workspace for one run; with `scratch`, only the toolchain files and the root layout. |
 | `tools/agent.sh`, `tools/reviewer.sh`, `tools/strong-agent.sh` | The agents and the reviewer: Claude Code headless with `claude-sonnet-5-5`. Both agents read, edit and run sandboxed Bash (no network, writes only in the working directory); the language arm's agent also has the spec MCP tools. The reviewer reads and writes only its verdict. None can read this repository or what `TRIAL_DENY_READ` lists. `TRIAL_LOG_DIR` keeps each session's token and cost record. |
 | `tools/docs_edit.py` | Applies one edit's Markdown change to the strong arm, the same text as `spec_edit.py`'s. |

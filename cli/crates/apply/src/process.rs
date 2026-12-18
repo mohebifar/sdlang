@@ -109,7 +109,7 @@ pub fn run(
                 not_started: true,
                 stderr: format!("cannot start: {e}").into_bytes(),
                 ..Finished::default()
-            })
+            });
         }
     };
     let pid = child.id();

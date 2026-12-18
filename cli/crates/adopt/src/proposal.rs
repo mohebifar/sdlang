@@ -8,13 +8,13 @@ use std::path::Path;
 
 use sdlang_apply::evidence::requirements;
 use sdlang_graph::loader::Project;
-use sdlang_plan::materialise::{materialise, Materialisation};
-use sdlang_plan::state::{declarations, StateRecord, Store};
 use sdlang_plan::Acquisition;
-use serde_json::{json, Value};
+use sdlang_plan::materialise::{Materialisation, materialise};
+use sdlang_plan::state::{StateRecord, Store, declarations};
+use serde_json::{Value, json};
 
 use crate::error::{AdResult, AdoptError};
-use crate::scan::{expand, is_code, scan, Scanned};
+use crate::scan::{Scanned, expand, is_code, scan};
 
 /// What the import claims for one declaration the spec already has.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -402,10 +402,10 @@ pub fn propose(root: &Path, paths: &[String]) -> AdResult<Proposal> {
     for lib in &mut p.new_libs {
         let mut importing: BTreeSet<String> = BTreeSet::new();
         for file in &lib.importers {
-            if let Some(owner) = declared_owner(file) {
-                if owner != lib.address() {
-                    importing.insert(owner);
-                }
+            if let Some(owner) = declared_owner(file)
+                && owner != lib.address()
+            {
+                importing.insert(owner);
             }
         }
         lib.importing = importing.into_iter().collect();

@@ -13,10 +13,10 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
+use sdlang_graph::GraphError;
 use sdlang_graph::loader::{self, Overlay, Project};
 use sdlang_graph::schema;
 use sdlang_graph::scope::{self, Owner, Scope, Target};
-use sdlang_graph::GraphError;
 use sdlang_syntax::ast::{
     Block, Exportable, Expr, File, ImportSource, MemberValue, Path as SynPath, Predicate, Record,
     SelectSource, Span, Statement,
@@ -525,13 +525,13 @@ fn semantic(root: &Path, project: &Project, scope: &Scope) -> Analysis {
                 package: package.id.clone(),
                 name: name.clone(),
             };
-            if let (Statement::Decl(decl), "kind") = (statement, label.as_str()) {
-                if let Exportable::Kind { body, .. } = &decl.item {
-                    let s = schema::package_kind(format!("{}::{name}", package.id), body);
-                    let mut names: Vec<String> = s.fields.keys().cloned().collect();
-                    names.extend(s.collections.iter().map(|c| c.section().to_string()));
-                    a.kind_fields.insert(sym.clone(), names);
-                }
+            if let (Statement::Decl(decl), "kind") = (statement, label.as_str())
+                && let Exportable::Kind { body, .. } = &decl.item
+            {
+                let s = schema::package_kind(format!("{}::{name}", package.id), body);
+                let mut names: Vec<String> = s.fields.keys().cloned().collect();
+                names.extend(s.collections.iter().map(|c| c.section().to_string()));
+                a.kind_fields.insert(sym.clone(), names);
             }
             stmt_sym.insert((file, item.statement), sym.clone());
             a.defs.insert(
@@ -661,10 +661,10 @@ fn semantic(root: &Path, project: &Project, scope: &Scope) -> Analysis {
         let mut def = None;
         for (fid, f) in a.files.iter().enumerate() {
             for s in &f.ast.as_ref().unwrap().statements {
-                if let Statement::Use(u) = s {
-                    if &u.capability.text == c {
-                        def = Some((fid, u.capability.span, u.span));
-                    }
+                if let Statement::Use(u) = s
+                    && &u.capability.text == c
+                {
+                    def = Some((fid, u.capability.span, u.span));
                 }
             }
         }
@@ -727,17 +727,17 @@ fn semantic(root: &Path, project: &Project, scope: &Scope) -> Analysis {
     };
     let mut occs = Vec::new();
     let mut members = Vec::new();
-    for file in 0..a.files.len() {
+    for (file, f) in a.files.iter().enumerate() {
         let mut w = Walker {
             file,
-            text: &a.files[file].text,
+            text: &f.text,
             resolve: &|names: &[&str]| resolve(file, names),
             canonical: &canonical_addr,
             stmt_sym: &stmt_sym,
             occs: &mut occs,
             members: &mut members,
         };
-        w.file(a.files[file].ast.as_ref().unwrap());
+        w.file(f.ast.as_ref().unwrap());
     }
     a.occs = occs;
     a.members = members;
@@ -768,22 +768,22 @@ fn syntactic(root: &Path, files: Vec<(PathBuf, String, String)>) -> Analysis {
         let Some(ast) = &f.ast else { continue };
         let module = f.module.clone().unwrap_or_default();
         for (si, statement) in ast.statements.iter().enumerate() {
-            if let Statement::Import(import) = statement {
-                if let ImportSource::Module(p) = &import.source {
-                    let alias = import.alias.as_ref().map_or_else(
-                        || {
-                            p.segments
-                                .last()
-                                .map(|s| s.text.clone())
-                                .unwrap_or_default()
-                        },
-                        |a| a.text.clone(),
-                    );
-                    a.bindings
-                        .entry(module.clone())
-                        .or_default()
-                        .push((alias, Sym::Module(p.dotted())));
-                }
+            if let Statement::Import(import) = statement
+                && let ImportSource::Module(p) = &import.source
+            {
+                let alias = import.alias.as_ref().map_or_else(
+                    || {
+                        p.segments
+                            .last()
+                            .map(|s| s.text.clone())
+                            .unwrap_or_default()
+                    },
+                    |a| a.text.clone(),
+                );
+                a.bindings
+                    .entry(module.clone())
+                    .or_default()
+                    .push((alias, Sym::Module(p.dotted())));
             }
             let Some((name, label, body)) = statement_parts(statement) else {
                 continue;
@@ -882,13 +882,13 @@ fn syntactic(root: &Path, files: Vec<(PathBuf, String, String)>) -> Analysis {
     };
     let mut occs = Vec::new();
     let mut members = Vec::new();
-    for file in 0..a.files.len() {
-        let Some(ast) = &a.files[file].ast else {
+    for (file, f) in a.files.iter().enumerate() {
+        let Some(ast) = &f.ast else {
             continue;
         };
         let mut w = Walker {
             file,
-            text: &a.files[file].text,
+            text: &f.text,
             resolve: &|names: &[&str]| resolve(file, names),
             canonical: &canonical_addr,
             stmt_sym: &stmt_sym,

@@ -7,21 +7,21 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use sdlang_canon::{digest, documents, GraphDocuments};
+use sdlang_canon::{GraphDocuments, digest, documents};
 use sdlang_graph::loader::Project;
 use sdlang_graph::scope::Scope;
-use sdlang_plan::materialise::{kind_body, kind_package, materialise, Materialisation};
+use sdlang_plan::materialise::{Materialisation, kind_body, kind_package, materialise};
 use sdlang_plan::state::{
-    declarations, file_digest, publish_records, Output, Publish, StateRecord, Store,
+    Output, Publish, StateRecord, Store, declarations, file_digest, publish_records,
 };
 use sdlang_syntax::ast::{Exportable, Expr, MemberValue, Statement};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::checks::{
-    resolve_checks, run_check, run_input_digest, CheckDef, CheckRun, Closure, RunContext,
+    CheckDef, CheckRun, Closure, RunContext, resolve_checks, run_check, run_input_digest,
 };
 use crate::error::{AResult, ApplyError};
-use crate::evidence::{requirement_evidence, requirements, Requirement, Verdict};
+use crate::evidence::{Requirement, Verdict, requirement_evidence, requirements};
 use crate::orders::{self, Env, ReviewSubject, Subject};
 use crate::workspace::{Candidate, Change, Repo};
 
@@ -389,13 +389,13 @@ impl TxRunner<'_> {
                 .flat_map(|s| s["envelope"]["write"].as_array().into_iter().flatten())
                 .find(|w| w["output"] == output)
                 .and_then(|w| w["path"].as_str());
-            if let Some(path) = path {
-                if let Ok(bytes) = fs::read(c.dir.join(path)) {
-                    let rel = format!("{area_rel}/resources/{}", &id[id.len() - 12..]);
-                    let _ = fs::create_dir_all(c.dir.join(&rel).parent().unwrap());
-                    let _ = fs::write(c.dir.join(&rel), bytes);
-                    resources.insert(id.to_string(), (rel, hash.to_string()));
-                }
+            if let Some(path) = path
+                && let Ok(bytes) = fs::read(c.dir.join(path))
+            {
+                let rel = format!("{area_rel}/resources/{}", &id[id.len() - 12..]);
+                let _ = fs::create_dir_all(c.dir.join(&rel).parent().unwrap());
+                let _ = fs::write(c.dir.join(&rel), bytes);
+                resources.insert(id.to_string(), (rel, hash.to_string()));
             }
         }
         let mut subjects = Vec::new();
@@ -544,11 +544,11 @@ impl TxRunner<'_> {
 
         // Deletions and generators run once; generator failures are never retried by agents.
         for e in &changed {
-            if e["change"] == "delete" {
-                if let Some(r) = record_of(e) {
-                    for o in r.outputs.values() {
-                        let _ = fs::remove_file(c.dir.join(&o.path));
-                    }
+            if e["change"] == "delete"
+                && let Some(r) = record_of(e)
+            {
+                for o in r.outputs.values() {
+                    let _ = fs::remove_file(c.dir.join(&o.path));
                 }
             }
         }
@@ -716,7 +716,7 @@ impl TxRunner<'_> {
                     Err(AgentStop::Blocked(why)) => {
                         return Ok(Outcome::Failed {
                             reason: format!("blocked: {why}"),
-                        })
+                        });
                     }
                     Err(AgentStop::Error(e)) => return Err(e),
                 }
@@ -811,7 +811,7 @@ impl TxRunner<'_> {
                     Err(e) => {
                         return Ok(Outcome::Failed {
                             reason: format!("review: {e}"),
-                        })
+                        });
                     }
                     Ok(Ok(v)) => verdicts = v,
                     Ok(Err(nonconforming)) => {
@@ -831,7 +831,23 @@ impl TxRunner<'_> {
                         if !escalate.is_empty()
                             && (self.options.agent.is_none() || frozen || attempt == max)
                         {
-                            return Ok(Outcome::Failed { reason: format!("review found nonconformance in an obligated declaration it cannot update here ({}), which needs an amended plan: {}", if frozen { "frozen" } else if self.options.agent.is_none() { "no agent" } else { "no attempt left" }, nonconforming.iter().map(|(a, r)| format!("{a}: {r}")).collect::<Vec<_>>().join("; ")) });
+                            return Ok(Outcome::Failed {
+                                reason: format!(
+                                    "review found nonconformance in an obligated declaration it cannot update here ({}), which needs an amended plan: {}",
+                                    if frozen {
+                                        "frozen"
+                                    } else if self.options.agent.is_none() {
+                                        "no agent"
+                                    } else {
+                                        "no attempt left"
+                                    },
+                                    nonconforming
+                                        .iter()
+                                        .map(|(a, r)| format!("{a}: {r}"))
+                                        .collect::<Vec<_>>()
+                                        .join("; ")
+                                ),
+                            });
                         }
                         for a in &escalate {
                             escalated.push(json!({
@@ -1030,7 +1046,7 @@ impl TxRunner<'_> {
                         .as_str()
                         .or(output["questions"].as_str())
                         .unwrap_or("")
-                ))
+                ));
             }
             None => return Err("output has no status".into()),
         }
@@ -1071,10 +1087,10 @@ impl TxRunner<'_> {
                 Some("create" | "update") => {
                     let bytes = fs::read(c.dir.join(&staging).join(rel))
                         .map_err(|e| format!("staging/{rel}: {e}"))?;
-                    if let Some(want) = f["digest"].as_str() {
-                        if sdlang_canon::digest_bytes(&bytes) != want {
-                            return Err(format!("{rel}: digest does not match the staged bytes"));
-                        }
+                    if let Some(want) = f["digest"].as_str()
+                        && sdlang_canon::digest_bytes(&bytes) != want
+                    {
+                        return Err(format!("{rel}: digest does not match the staged bytes"));
                     }
                     fs::create_dir_all(dest.parent().unwrap()).map_err(|e| e.to_string())?;
                     fs::write(&dest, bytes).map_err(|e| e.to_string())?;
@@ -1454,23 +1470,24 @@ impl TxRunner<'_> {
                 ));
                 continue;
             }
-            if matches!(change, Change::Added(_)) && !owner.contains_key(path) {
-                if let Some((a, root, dir)) = creation_root(env.mats, path) {
-                    let rel = path[dir.len()..].to_string();
-                    let created = claims.created.entry(a.clone()).or_default();
-                    let key = new_key(&rel, created, env.mats.get(&a));
-                    created.insert(
-                        key,
-                        Output {
-                            origin: "created".into(),
-                            path: path.to_string(),
-                            bytes: String::new(),
-                            root: Some(root),
-                            relative_path: Some(rel),
-                        },
-                    );
-                    owner.insert(path.to_string(), a);
-                }
+            if matches!(change, Change::Added(_))
+                && !owner.contains_key(path)
+                && let Some((a, root, dir)) = creation_root(env.mats, path)
+            {
+                let rel = path[dir.len()..].to_string();
+                let created = claims.created.entry(a.clone()).or_default();
+                let key = new_key(&rel, created, env.mats.get(&a));
+                created.insert(
+                    key,
+                    Output {
+                        origin: "created".into(),
+                        path: path.to_string(),
+                        bytes: String::new(),
+                        root: Some(root),
+                        relative_path: Some(rel),
+                    },
+                );
+                owner.insert(path.to_string(), a);
             }
             let Some(a) = owner.get(path) else {
                 continue;
@@ -2085,7 +2102,11 @@ fn read_verdict(
         let matching: Vec<&&Value> = answers.iter().filter(|a| a["id"] == json!(id)).collect();
         if matching.len() != 1 {
             let ids: Vec<String> = answers.iter().map(|a| a["id"].to_string()).collect();
-            return Err(format!("each subject must be answered exactly once by its id: expected \"{id}\" (for {}), found ids [{}]", s.requirement.member, ids.join(", ")));
+            return Err(format!(
+                "each subject must be answered exactly once by its id: expected \"{id}\" (for {}), found ids [{}]",
+                s.requirement.member,
+                ids.join(", ")
+            ));
         }
         let a = matching[0];
         let conformance = a["conformance"]["verdict"].as_str().map(String::from);
@@ -2093,7 +2114,9 @@ fn read_verdict(
             conformance.as_deref(),
             Some("conforms" | "does_not_conform" | "cannot_determine")
         ) {
-            return Err(format!("{id} needs a conformance verdict of conforms, does_not_conform or cannot_determine"));
+            return Err(format!(
+                "{id} needs a conformance verdict of conforms, does_not_conform or cannot_determine"
+            ));
         }
         let coverage = a["coverage"]
             .as_array()

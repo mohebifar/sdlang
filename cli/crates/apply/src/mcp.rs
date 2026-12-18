@@ -11,9 +11,9 @@ use std::time::Duration;
 
 use sdlang_canon::digest;
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::checks::{run_check, CheckDef};
+use crate::checks::{CheckDef, run_check};
 use crate::error::{AResult, ApplyError};
 
 /// One subject as the server sees it.
@@ -352,10 +352,10 @@ impl Server {
                     .map(|k| format!("{}#outputs.{k}", s.address)),
             );
             for x in t["tests"].as_array().into_iter().flatten() {
-                if let Some(o) = x["output"].as_str() {
-                    if let Err(why) = crate::names::resolve(o, outputs.iter().map(String::as_str)) {
-                        problem("names", Some("tests"), format!("test output {why}"));
-                    }
+                if let Some(o) = x["output"].as_str()
+                    && let Err(why) = crate::names::resolve(o, outputs.iter().map(String::as_str))
+                {
+                    problem("names", Some("tests"), format!("test output {why}"));
                 }
             }
         }

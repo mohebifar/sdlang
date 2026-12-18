@@ -5,7 +5,7 @@
 
 use sdlang_apply::evidence::Requirement;
 use sdlang_plan::state::StateRecord;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::error::GResult;
 
@@ -44,10 +44,10 @@ pub fn requirement_status(
     let contract = e["coverage"]["contract"]
         .as_str()
         .or(e["review"]["contract"].as_str());
-    if let Some(c) = contract {
-        if c != req.contract_hash {
-            return Ok(Status::Stale("requirement text changed".into()));
-        }
+    if let Some(c) = contract
+        && c != req.contract_hash
+    {
+        return Ok(Status::Stale("requirement text changed".into()));
     }
     match e["summary"].as_str() {
         Some("failed") => return Ok(Status::Failed),

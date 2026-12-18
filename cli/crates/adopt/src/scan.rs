@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
-use sdlang_apply::imports::{aliases, exports, resolve_local, specifiers, CODE_EXTENSIONS};
+use sdlang_apply::imports::{CODE_EXTENSIONS, aliases, exports, resolve_local, specifiers};
 
 use crate::error::{AdResult, AdoptError};
 

@@ -26,7 +26,7 @@ use serde_json::Value;
 
 use crate::analysis::{self, Analysis, Buffer};
 use crate::features;
-use crate::text::{path_to_url, url_to_path, LineIndex};
+use crate::text::{LineIndex, path_to_url, url_to_path};
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
 
@@ -265,11 +265,11 @@ impl Server<'_> {
 
     fn refresh(&mut self, keys: Vec<Key>) -> Result<(), Error> {
         for key in keys {
-            if let Key::Alone(p) = &key {
-                if !self.buffers.contains_key(p) {
-                    self.publish_clear(&key)?;
-                    continue;
-                }
+            if let Key::Alone(p) = &key
+                && !self.buffers.contains_key(p)
+            {
+                self.publish_clear(&key)?;
+                continue;
             }
             self.analysis(&key);
             self.publish(&key)?;

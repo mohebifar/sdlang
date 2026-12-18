@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Writes `files` (paths under spec/) into a fresh project and lowers it.
 fn build(name: &str, files: &[(&str, &str)]) -> Result<Value, String> {
@@ -223,7 +223,10 @@ fn types_give_edges() {
 fn rules_attach_within_their_module() {
     let files = [
         ("app.sd", "import m\n"),
-        ("m/rules.sd", "rule only_m {\n  applies_to: select lib where meta.name matches \"a*\"\n}\nlib apple {\n}\nlib berry {\n}\n"),
+        (
+            "m/rules.sd",
+            "rule only_m {\n  applies_to: select lib where meta.name matches \"a*\"\n}\nlib apple {\n}\nlib berry {\n}\n",
+        ),
         ("n/x.sd", "lib avocado {\n}\n"),
     ];
     let g = build("rules", &files).unwrap();

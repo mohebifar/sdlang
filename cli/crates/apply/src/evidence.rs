@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use sdlang_canon::digest;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::checks::CheckRun;
 use crate::error::AResult;
@@ -296,9 +296,10 @@ mod tests {
         ]});
         let reqs = requirements(&graph, &graph["declarations"][1]).unwrap();
         assert_eq!(reqs.len(), 2);
-        assert!(reqs
-            .iter()
-            .all(|r| r.policy.tests && r.policy.review && r.policy_source == "project"));
+        assert!(
+            reqs.iter()
+                .all(|r| r.policy.tests && r.policy.review && r.policy_source == "project")
+        );
         assert_eq!(reqs[1].member, "a#errors.bad");
         assert_eq!(reqs[1].text, "Bad");
         let bare = json!({ "declarations": [graph["declarations"][1].clone()] });

@@ -77,10 +77,12 @@ fn writes_the_plan_and_prints_a_summary() {
     let plan: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("plan.json")).unwrap()).unwrap();
     assert_eq!(plan["plan"], "p-test-01");
-    assert!(plan["binding"]["baseline_commit"]
-        .as_str()
-        .unwrap()
-        .starts_with("git:"));
+    assert!(
+        plan["binding"]["baseline_commit"]
+            .as_str()
+            .unwrap()
+            .starts_with("git:")
+    );
     // No state yet: every managed declaration is a create.
     let entries = plan["entries"].as_array().unwrap();
     assert!(entries.iter().all(|e| e["change"] == "create"));

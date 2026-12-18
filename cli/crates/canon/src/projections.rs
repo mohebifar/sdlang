@@ -5,9 +5,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
-use crate::canonical_json::{canonical, digest, CanonError};
+use crate::canonical_json::{CanonError, canonical, digest};
 
 const BEHAVIOUR_FIELDS: &[&str] = &["prompt"];
 const GUIDANCE_FIELDS: &[&str] = &["hint", "skills"];
@@ -140,12 +140,11 @@ fn resolve_types(value: &Value, hashes: &BTreeMap<String, String>) -> Value {
             Value::Array(items.iter().map(|v| resolve_types(v, hashes)).collect())
         }
         Value::Object(map) => {
-            if map.get("$type").and_then(Value::as_str) == Some("named") {
-                if let Some(name) = map.get("name").and_then(Value::as_str) {
-                    if let Some(hash) = hashes.get(name) {
-                        return json!({ "$type": "named", "name": name, "hash": hash });
-                    }
-                }
+            if map.get("$type").and_then(Value::as_str) == Some("named")
+                && let Some(name) = map.get("name").and_then(Value::as_str)
+                && let Some(hash) = hashes.get(name)
+            {
+                return json!({ "$type": "named", "name": name, "hash": hash });
             }
             Value::Object(
                 map.iter()
@@ -161,10 +160,10 @@ fn named_refs(value: &Value, acc: &mut BTreeSet<String>) {
     match value {
         Value::Array(items) => items.iter().for_each(|v| named_refs(v, acc)),
         Value::Object(map) => {
-            if map.get("$type").and_then(Value::as_str) == Some("named") {
-                if let Some(name) = map.get("name").and_then(Value::as_str) {
-                    acc.insert(name.to_string());
-                }
+            if map.get("$type").and_then(Value::as_str) == Some("named")
+                && let Some(name) = map.get("name").and_then(Value::as_str)
+            {
+                acc.insert(name.to_string());
             }
             map.values().for_each(|v| named_refs(v, acc));
         }
@@ -183,25 +182,25 @@ fn raw_public(graph: &Value, decl: &Value) -> GResult<Value> {
     }
     let members = obj(decl, "members");
     let mut public_members = Map::new();
-    if kind == "core:action" {
-        if let Some(errors) = members.get("errors").and_then(Value::as_object) {
-            let codes = errors
-                .iter()
-                .map(|(k, v)| {
-                    let code = v
-                        .get("code")
-                        .cloned()
-                        .unwrap_or_else(|| Value::String(k.clone()));
-                    (k.clone(), code)
-                })
-                .collect();
-            public_members.insert("errors".into(), Value::Object(codes));
-        }
+    if kind == "core:action"
+        && let Some(errors) = members.get("errors").and_then(Value::as_object)
+    {
+        let codes = errors
+            .iter()
+            .map(|(k, v)| {
+                let code = v
+                    .get("code")
+                    .cloned()
+                    .unwrap_or_else(|| Value::String(k.clone()));
+                (k.clone(), code)
+            })
+            .collect();
+        public_members.insert("errors".into(), Value::Object(codes));
     }
-    if kind == "core:entity" {
-        if let Some(entity_fields) = members.get("fields") {
-            public_members.insert("fields".into(), entity_fields.clone());
-        }
+    if kind == "core:entity"
+        && let Some(entity_fields) = members.get("fields")
+    {
+        public_members.insert("fields".into(), entity_fields.clone());
     }
     let annotations = sorted_set(decl.get("annotations").unwrap_or(&Value::Array(vec![])))?;
     Ok(json!({
@@ -428,10 +427,10 @@ pub fn documents(graph: &Value) -> GResult<GraphDocuments> {
         let mut parts: Vec<(String, Value)> = Vec::new();
         if let Some(project) = project {
             let project_fields = obj(project, "fields");
-            if str_field(project, "address")? != address {
-                if let Some(prompt) = project_fields.get("prompt") {
-                    parts.push(("project".into(), prompt.clone()));
-                }
+            if str_field(project, "address")? != address
+                && let Some(prompt) = project_fields.get("prompt")
+            {
+                parts.push(("project".into(), prompt.clone()));
             }
         }
         let module = str_field(decl, "module")?;

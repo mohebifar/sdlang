@@ -14,4 +14,4 @@ pub mod orders;
 pub mod process;
 pub mod workspace;
 
-pub use engine::{apply, ApplyOptions, ApplyReport, Outcome};
+pub use engine::{ApplyOptions, ApplyReport, Outcome, apply};

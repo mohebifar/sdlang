@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use sdlang_apply::{apply, ApplyOptions, Outcome};
+use sdlang_apply::{ApplyOptions, Outcome, apply};
 use serde_json::Value;
 
 fn fixture(rel: &str) -> PathBuf {
@@ -182,12 +182,14 @@ fn end_to_end() {
     );
     assert_eq!(again["blocked"], serde_json::json!([]));
     // Orders and results are kept for audit.
-    assert!(root
-        .join(".spec/run/p-test-01/r1/tx-2/1/order.json")
-        .exists());
-    assert!(root
-        .join(".spec/run/p-test-01/r1/tx-2/1/result.json")
-        .exists());
+    assert!(
+        root.join(".spec/run/p-test-01/r1/tx-2/1/order.json")
+            .exists()
+    );
+    assert!(
+        root.join(".spec/run/p-test-01/r1/tx-2/1/result.json")
+            .exists()
+    );
 }
 
 #[test]
@@ -211,9 +213,10 @@ fn a_write_to_the_spec_fails_and_dependents_skip_then_resume() {
     );
     assert!(!root.join("spec/rogue.txt").exists());
     assert!(!root.join("notes/hello.txt").exists());
-    assert!(root
-        .join(".spec/run/p-test-01/r1/tx-2/failed.patch")
-        .exists());
+    assert!(
+        root.join(".spec/run/p-test-01/r1/tx-2/failed.patch")
+            .exists()
+    );
     // Resuming skips the published transaction by the journal.
     let report = apply(&options(&root, "AGENT_MODE=good", "")).unwrap();
     assert_eq!(
@@ -341,9 +344,11 @@ fn a_change_may_reach_other_files_and_their_owner_is_checked_with_it() {
     let root = setup("reach");
     let report = apply(&options(&root, "AGENT_MODE=reach AGENT_TARGET=bye", "")).unwrap();
     assert!(report.all_published(), "{report:?}");
-    assert!(fs::read_to_string(root.join("notes/hello.txt"))
-        .unwrap()
-        .contains("seen by bye"));
+    assert!(
+        fs::read_to_string(root.join("notes/hello.txt"))
+            .unwrap()
+            .contains("seen by bye")
+    );
     assert!(root.join("extra.txt").exists());
     // hello, reached by bye's transaction, was checked, reviewed and recorded with it.
     let hello: Value =
@@ -388,9 +393,11 @@ fn a_stale_binding_refuses_to_start() {
 #[test]
 fn an_interface_change_updates_its_consumer_in_the_same_transaction() {
     let root = setup("update");
-    assert!(apply(&options(&root, "AGENT_MODE=good", ""))
-        .unwrap()
-        .all_published());
+    assert!(
+        apply(&options(&root, "AGENT_MODE=good", ""))
+            .unwrap()
+            .all_published()
+    );
     let app = root.join("spec/app.sd");
     let text = fs::read_to_string(&app)
         .unwrap()
@@ -421,14 +428,18 @@ fn an_interface_change_updates_its_consumer_in_the_same_transaction() {
     .unwrap();
     let subject = &order["subjects"][0];
     assert_eq!(subject["change"], "update");
-    assert!(subject["spec"]["previous"]
-        .as_str()
-        .unwrap()
-        .contains("title: \"Hello\""));
-    assert!(subject["spec"]["diff"]
-        .as_str()
-        .unwrap()
-        .contains("+  title: \"Hello there\""));
+    assert!(
+        subject["spec"]["previous"]
+            .as_str()
+            .unwrap()
+            .contains("title: \"Hello\"")
+    );
+    assert!(
+        subject["spec"]["diff"]
+            .as_str()
+            .unwrap()
+            .contains("+  title: \"Hello there\"")
+    );
     assert!(root.join(".spec/run/p-test-01/r1/tx-1/1/order.md").exists());
     assert_eq!(write_plan(&root)["entries"], serde_json::json!([]));
 }
@@ -496,10 +507,12 @@ fn a_candidate_links_the_installed_dependencies_and_git_ignores_the_link() {
     let head = repo.head().unwrap();
     let c = repo.candidate("deps-check", &head).unwrap();
     assert!(c.dir.join("node_modules/dep/index.js").is_file());
-    assert!(fs::symlink_metadata(c.dir.join("node_modules"))
-        .unwrap()
-        .file_type()
-        .is_symlink());
+    assert!(
+        fs::symlink_metadata(c.dir.join("node_modules"))
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
     assert_eq!(git(&c.dir, &["status", "--porcelain"]), "");
     let snapshot = c.freeze("probe").unwrap();
     let tree = git(
@@ -596,11 +609,13 @@ fn a_nonconforming_obligation_escalates_inside_the_transaction() {
         )
     });
     // Only inherited context changed: hello and bye are obliged, nothing changes.
-    assert!(plan["entries"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .all(|e| e["change"] == "none"));
+    assert!(
+        plan["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|e| e["change"] == "none")
+    );
     let mark = root.parent().unwrap().join("escalate.review-mark");
     let _ = fs::remove_file(&mark);
     let log = root.parent().unwrap().join("escalate.agent-log");
@@ -684,7 +699,9 @@ fn an_adopted_file_stays_as_edited_even_when_its_check_fails() {
         dispatch["subjects"],
         serde_json::json!([{ "address": "hello", "causes": ["escalation"] }])
     );
-    assert!(fs::read_to_string(root.join("tests/hello.json"))
-        .unwrap()
-        .contains("failed"));
+    assert!(
+        fs::read_to_string(root.join("tests/hello.json"))
+            .unwrap()
+            .contains("failed")
+    );
 }

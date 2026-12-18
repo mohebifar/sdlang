@@ -61,13 +61,17 @@ mod tests {
 
     #[test]
     fn unknown_and_ambiguous_names_are_errors() {
-        assert!(resolve("missing", REQS)
-            .unwrap_err()
-            .contains("names none of"));
+        assert!(
+            resolve("missing", REQS)
+                .unwrap_err()
+                .contains("names none of")
+        );
         let outputs = ["a.x#outputs.tests", "a.y#outputs.tests"];
-        assert!(resolve("tests", outputs)
-            .unwrap_err()
-            .contains("could be any of"));
+        assert!(
+            resolve("tests", outputs)
+                .unwrap_err()
+                .contains("could be any of")
+        );
         assert_eq!(resolve("x#outputs.tests", outputs).unwrap(), outputs[0]);
     }
 

@@ -12,4 +12,4 @@ pub mod scan;
 
 pub use accept::accept;
 pub use error::AdoptError;
-pub use proposal::{propose, Proposal};
+pub use proposal::{Proposal, propose};

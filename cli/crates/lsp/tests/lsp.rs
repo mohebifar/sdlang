@@ -7,7 +7,7 @@ use std::thread;
 
 use lsp_server::{Connection, Message, Notification, Request, RequestId};
 use lsp_types::Url;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 const ACTIONS: &str = r#"export action add_to_cart {
   summary: "Puts a product in the cart"
@@ -175,15 +175,19 @@ fn hover_shows_the_declaration_and_its_summary() {
     assert!(text.contains("**lib** `shop.cart`"), "{text}");
     assert!(text.contains("Keeps cart items"), "{text}");
     let h = c.request("textDocument/hover", at(&actions, ACTIONS, "adds_item", 1));
-    assert!(h["contents"]["value"]
-        .as_str()
-        .unwrap()
-        .contains("shop.add_to_cart#expect.adds_item"));
+    assert!(
+        h["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("shop.add_to_cart#expect.adds_item")
+    );
     let h = c.request("textDocument/hover", at(&actions, ACTIONS, "string", 1));
-    assert!(h["contents"]["value"]
-        .as_str()
-        .unwrap()
-        .contains("**builtin** `string`"));
+    assert!(
+        h["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("**builtin** `string`")
+    );
 }
 
 #[test]
@@ -222,16 +226,20 @@ fn references_and_rename_cover_every_use_and_record_the_move() {
         .unwrap();
     assert_eq!(there.len(), 1);
     assert_eq!(here.iter().filter(|e| e["newText"] == "basket").count(), 3);
-    assert!(here.iter().any(|e| e["newText"]
-        .as_str()
-        .unwrap()
-        .contains("moved shop.cart -> shop.basket")));
+    assert!(here.iter().any(|e| {
+        e["newText"]
+            .as_str()
+            .unwrap()
+            .contains("moved shop.cart -> shop.basket")
+    }));
 
     let refused = c.request("textDocument/rename", json!({ "textDocument": { "uri": Url::from_file_path(&actions).unwrap() }, "position": pos(ACTIONS, "[cart]", 1), "newName": "add_to_cart" }));
-    assert!(refused["error"]
-        .as_str()
-        .unwrap()
-        .contains("already exists"));
+    assert!(
+        refused["error"]
+            .as_str()
+            .unwrap()
+            .contains("already exists")
+    );
 }
 
 #[test]

@@ -4,9 +4,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use sdlang_plan::state::{record_baseline, Store};
-use sdlang_plan::{materialise::materialise, plan, PlanInputs};
-use serde_json::{json, Value};
+use sdlang_plan::state::{Store, record_baseline};
+use sdlang_plan::{PlanInputs, materialise::materialise, plan};
+use serde_json::{Value, json};
 
 fn repo(rel: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -181,9 +181,11 @@ fn greenfield_is_all_creates() {
     let got = run(&root);
     let entries = got["entries"].as_array().unwrap();
     assert!(!entries.is_empty());
-    assert!(entries
-        .iter()
-        .all(|e| e["change"] == "create" && e["identity"] == "new"));
+    assert!(
+        entries
+            .iter()
+            .all(|e| e["change"] == "create" && e["identity"] == "new")
+    );
     assert_eq!(got["blocked"], json!([]));
 }
 

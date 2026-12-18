@@ -6,7 +6,7 @@
 use std::fmt;
 
 use crate::ast::*;
-use crate::lexer::{self, is_keyword, Punct, Token, TokenKind};
+use crate::lexer::{self, Punct, Token, TokenKind, is_keyword};
 
 /// A syntax error: what was expected, what was found, and where.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -842,7 +842,9 @@ mod tests {
 
     #[test]
     fn selectors() {
-        let file = ok("rule r {\n  applies_to: select [nextjs.page, nextjs.endpoint] where\n    route matches\n      \"/app/**\" and not exists layout\n}\n");
+        let file = ok(
+            "rule r {\n  applies_to: select [nextjs.page, nextjs.endpoint] where\n    route matches\n      \"/app/**\" and not exists layout\n}\n",
+        );
         assert_eq!(file.statements.len(), 1);
         fails("rule r {\n  applies_to: select []\n}\n");
         fails("rule r {\n  applies_to: select * where meta.path == \"x\"\n}\n");

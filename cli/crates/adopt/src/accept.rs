@@ -7,7 +7,7 @@ use std::fs;
 use std::path::Path;
 
 use sdlang_plan::materialise::materialise;
-use sdlang_plan::{pending_imports, write_pending_imports, Acquisition, PlanInputs};
+use sdlang_plan::{Acquisition, PlanInputs, pending_imports, write_pending_imports};
 
 use crate::error::{AdResult, AdoptError};
 use crate::proposal::Proposal;

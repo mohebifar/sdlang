@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use sdlang_apply::{apply, ApplyOptions, Outcome};
+use sdlang_apply::{ApplyOptions, Outcome, apply};
 
 #[derive(clap::Args)]
 pub struct Args {
@@ -87,9 +87,5 @@ pub fn run(args: Args) -> u8 {
             Outcome::Skipped { because } => println!("{id:<6} skipped    {because}"),
         }
     }
-    if report.all_published() {
-        0
-    } else {
-        1
-    }
+    if report.all_published() { 0 } else { 1 }
 }

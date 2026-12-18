@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use sdlang_gate::findings::KINDS;
-use sdlang_gate::{check, CheckOptions};
+use sdlang_gate::{CheckOptions, check};
 
 #[derive(clap::Args)]
 pub struct Args {

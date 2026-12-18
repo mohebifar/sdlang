@@ -8,9 +8,9 @@ use sdlang_canon::digest;
 use sdlang_graph::loader::{Package, Project};
 use sdlang_graph::scope::lit_text;
 use sdlang_plan::materialise::{kind_body, kind_package};
-use sdlang_plan::state::{declarations, file_digest, ORDERING};
+use sdlang_plan::state::{ORDERING, declarations, file_digest};
 use sdlang_syntax::ast::{Block, Exportable, Expr, MemberValue, Statement};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::error::AResult;
 
@@ -153,10 +153,11 @@ pub fn run_input_digest(
                 .flatten()
             {
                 let relation = e["relation"].as_str().unwrap_or_default();
-                if ORDERING.contains(&relation) && relation != "requires" {
-                    if let Some(t) = e["target"].as_str().filter(|t| decls.contains_key(*t)) {
-                        todo.push(t.to_string());
-                    }
+                if ORDERING.contains(&relation)
+                    && relation != "requires"
+                    && let Some(t) = e["target"].as_str().filter(|t| decls.contains_key(*t))
+                {
+                    todo.push(t.to_string());
                 }
             }
         }
@@ -293,23 +294,23 @@ pub fn run_check(def: &CheckDef, ctx: &RunContext) -> AResult<CheckRun> {
     };
     // Paths relative to the package root resolve there; plain commands come from PATH.
     let mut argv = def.run.clone();
-    if let Some(first) = argv.get_mut(1) {
-        if first.starts_with("./") {
-            *first = def
-                .package_root
-                .join(&first[2..])
-                .to_string_lossy()
-                .into_owned();
-        }
+    if let Some(first) = argv.get_mut(1)
+        && first.starts_with("./")
+    {
+        *first = def
+            .package_root
+            .join(&first[2..])
+            .to_string_lossy()
+            .into_owned();
     }
-    if let Some(first) = argv.first_mut() {
-        if first.starts_with("./") {
-            *first = def
-                .package_root
-                .join(&first[2..])
-                .to_string_lossy()
-                .into_owned();
-        }
+    if let Some(first) = argv.first_mut()
+        && first.starts_with("./")
+    {
+        *first = def
+            .package_root
+            .join(&first[2..])
+            .to_string_lossy()
+            .into_owned();
     }
     if def.purpose == "build" {
         let (code, stdout, stderr) =

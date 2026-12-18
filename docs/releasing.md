@@ -7,7 +7,7 @@ publishes a draft release, and each channel stays off until it is switched on.
 
 | Workflow | Runs on | Does |
 | --- | --- | --- |
-| `ci.yml` | pushes to `main`, pull requests | fmt, clippy, the MSRV (1.89), the full test suite on Linux and macOS; on Windows a build, the tests that need no shell or Python, and a check that the graph is identical to Linux's; the example checker; the extension and adapter tests |
+| `ci.yml` | pushes to `main`, pull requests | fmt, clippy, the MSRV (1.100), the full test suite on Linux and macOS; on Windows a build, the tests that need no shell or Python, and a check that the graph is identical to Linux's; the example checker; the extension and adapter tests |
 | `release.yml` | a pushed tag `vX.Y.Z` | builds `sdc` for six targets, the npm packages and the VS Code extension, then creates a **draft** release with all of them. Run by hand, it builds the same and creates nothing. |
 | `publish.yml` | publishing that draft | publishes to each channel whose variable is on |
 
