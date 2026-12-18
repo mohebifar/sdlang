@@ -11,12 +11,12 @@ use sdlang_syntax::ast::{
 };
 use sdlang_syntax::diagnostics::line_col;
 use sdlang_syntax::strings::{Part, StringKind, StringLit};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::error::{GResult, GraphError};
 use crate::loader::{Project, SourceFile};
 use crate::schema::{self, Collection, FieldSchema, FieldType, KindSchema, Sort};
-use crate::scope::{lit_text, DeclForm, Owner, Scope, Target};
+use crate::scope::{DeclForm, Owner, Scope, Target, lit_text};
 use crate::selectors::{self, Candidate};
 
 /// A lowered body: fields, members and lifecycle.
@@ -152,7 +152,7 @@ impl<'p> Lowerer<'p> {
                     return Err(ctx.err(
                         lit.span,
                         "interpolation is legal only in template fields of kind definitions",
-                    ))
+                    ));
                 }
             }
         }
@@ -179,10 +179,10 @@ impl<'p> Lowerer<'p> {
             return Err(ctx.err(expr.span(), "expected a reference"));
         };
         let target = self.scope.resolve(&ctx.owner, path, ctx.file)?;
-        if let Target::Decl(i) = target {
-            if self.scope.decls[i].form == DeclForm::Let {
-                return Err(ctx.err(path.span, "a let is a value, not a reference"));
-            }
+        if let Target::Decl(i) = target
+            && self.scope.decls[i].form == DeclForm::Let
+        {
+            return Err(ctx.err(path.span, "a let is a value, not a reference"));
         }
         self.scope.canonical(&target).ok_or_else(|| {
             ctx.err(
@@ -199,10 +199,10 @@ impl<'p> Lowerer<'p> {
             } => match self.scope.resolve(&ctx.owner, path, ctx.file)? {
                 Target::Builtin(name) => json!({ "$type": "builtin", "name": name }),
                 target @ (Target::Decl(_) | Target::PackageItem { .. }) => {
-                    if let Target::Decl(i) = target {
-                        if self.scope.decls[i].form == DeclForm::Let {
-                            return Err(ctx.err(path.span, "a let is a value, not a type"));
-                        }
+                    if let Target::Decl(i) = target
+                        && self.scope.decls[i].form == DeclForm::Let
+                    {
+                        return Err(ctx.err(path.span, "a let is a value, not a type"));
                     }
                     let name = self.scope.canonical(&target).expect("referenceable");
                     ctx.edge("types", &name, via);
@@ -261,7 +261,12 @@ impl<'p> Lowerer<'p> {
                 };
                 let text = self.text(ctx, lit, via)?;
                 if *ty == FieldType::RoutePath && !valid_route(&text) {
-                    return Err(ctx.err(lit.span, format!("'{text}' is not a route_path: static segments of [a-z0-9._-] after '/'")));
+                    return Err(ctx.err(
+                        lit.span,
+                        format!(
+                            "'{text}' is not a route_path: static segments of [a-z0-9._-] after '/'"
+                        ),
+                    ));
                 }
                 Ok(Value::String(text))
             }
@@ -358,7 +363,7 @@ impl<'p> Lowerer<'p> {
                     None => {
                         return Err(
                             ctx.err(path.span, format!("'{}' is not a value", path.dotted()))
-                        )
+                        );
                     }
                 },
             },
@@ -468,7 +473,7 @@ impl<'p> Lowerer<'p> {
                 return Err(ctx.err(
                     a.name.span,
                     format!("'{}' is not an annotation", a.name.dotted()),
-                ))
+                ));
             }
         };
         let args = a
@@ -505,7 +510,7 @@ impl<'p> Lowerer<'p> {
                                         return Err(ctx.err(
                                             f.name.span,
                                             format!("an expectation has no field '{other}'"),
-                                        ))
+                                        ));
                                     }
                                 };
                                 let MemberValue::Field(field) = &f.value else {
@@ -617,7 +622,7 @@ impl<'p> Lowerer<'p> {
                                 return Err(ctx.err(
                                     m.name.span,
                                     format!("{} has no field '{name}'", schema.canonical),
-                                ))
+                                ));
                             }
                         }
                     };
@@ -951,8 +956,8 @@ impl<'p> Lowerer<'p> {
                                 Exportable::Named(n) => {
                                     let l =
                                         self.named(file, path, &info.address, d.export, n, d.span)?;
-                                    if l.kind == "core:rule" {
-                                        if let Some(MemberValue::Field(Field {
+                                    if l.kind == "core:rule"
+                                        && let Some(MemberValue::Field(Field {
                                             value: Expr::Selector(sel),
                                             ..
                                         })) = n
@@ -961,14 +966,13 @@ impl<'p> Lowerer<'p> {
                                             .iter()
                                             .find(|m| m.name.text == "applies_to")
                                             .map(|m| &m.value)
-                                        {
-                                            rules.push(RuleSelector {
-                                                address: info.address.clone(),
-                                                module: path.clone(),
-                                                selector: sel,
-                                                file,
-                                            });
-                                        }
+                                    {
+                                        rules.push(RuleSelector {
+                                            address: info.address.clone(),
+                                            module: path.clone(),
+                                            selector: sel,
+                                            file,
+                                        });
                                     }
                                     insert(&mut decls, l, file, d.span)?;
                                 }

@@ -146,15 +146,27 @@ const NEGATIVE: &[(&str, &str)] = &[
 
 /// Inputs the reference checker must accept (its POSITIVE table).
 const POSITIVE: &[(&str, &str)] = &[
-    ("keyword field names", "ui.component Button {\n  type: \"button\"\n  module { kind: \"x\" }\n}\n"),
-    ("union continued after bar", "type Plan = \"free\" |\n  \"team\"\n"),
-    ("literal openers", "action a {\n  prompt: \"write @@{x} and $${y} and a@b.com\"\n}\n"),
+    (
+        "keyword field names",
+        "ui.component Button {\n  type: \"button\"\n  module { kind: \"x\" }\n}\n",
+    ),
+    (
+        "union continued after bar",
+        "type Plan = \"free\" |\n  \"team\"\n",
+    ),
+    (
+        "literal openers",
+        "action a {\n  prompt: \"write @@{x} and $${y} and a@b.com\"\n}\n",
+    ),
     (
         "selector across lines",
         "rule r {\n  applies_to: select [nextjs.page, nextjs.endpoint] where\n    route matches\n      \"/app/**\" and not exists layout\n  require: \"x\"\n}\n",
     ),
     ("empty file", ""),
-    ("comment before statement boundary", "import a // note\nimport b\n"),
+    (
+        "comment before statement boundary",
+        "import a // note\nimport b\n",
+    ),
 ];
 
 #[test]

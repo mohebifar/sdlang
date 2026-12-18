@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
-use sdlang_apply::checks::{resolve_checks, run_check, RunContext};
+use sdlang_apply::checks::{RunContext, resolve_checks, run_check};
 use sdlang_apply::workspace::Repo;
 use sdlang_plan::state::declarations;
 

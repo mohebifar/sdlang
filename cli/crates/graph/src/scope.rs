@@ -182,11 +182,13 @@ impl<'p> Scope<'p> {
                         Exportable::Named(n) => (&n.name, DeclForm::Named),
                         Exportable::Type { name, .. } => (name, DeclForm::Type),
                         Exportable::Let { name, .. } => (name, DeclForm::Let),
-                        _ => return Err(GraphError::at(
-                            file,
-                            decl.span,
-                            "kind, implements and annotation definitions belong in package sources",
-                        )),
+                        _ => {
+                            return Err(GraphError::at(
+                                file,
+                                decl.span,
+                                "kind, implements and annotation definitions belong in package sources",
+                            ));
+                        }
                     };
                     if table.contains_key(&name.text) {
                         return Err(GraphError::at(
@@ -257,14 +259,14 @@ impl<'p> Scope<'p> {
         for module in project.modules.values() {
             for file in &module.files {
                 for statement in &file.ast.statements {
-                    if let Statement::Use(u) = statement {
-                        if !module.path.is_empty() {
-                            return Err(GraphError::at(
-                                file,
-                                u.span,
-                                "use belongs in the root module",
-                            ));
-                        }
+                    if let Statement::Use(u) = statement
+                        && !module.path.is_empty()
+                    {
+                        return Err(GraphError::at(
+                            file,
+                            u.span,
+                            "use belongs in the root module",
+                        ));
                     }
                 }
             }
@@ -304,10 +306,10 @@ impl<'p> Scope<'p> {
                     .as_ref()
                     .map(|a| a.text.clone())
                     .unwrap_or(default_alias);
-                if let Some((_, existing)) = imports.iter().find(|(a, _)| *a == alias) {
-                    if *existing == target {
-                        continue; // identical repeated imports coalesce
-                    }
+                if let Some((_, existing)) = imports.iter().find(|(a, _)| *a == alias)
+                    && *existing == target
+                {
+                    continue; // identical repeated imports coalesce
                 }
                 if table.contains_key(&alias) || imports.iter().any(|(a, _)| *a == alias) {
                     return Err(GraphError::at(
@@ -353,15 +355,15 @@ impl<'p> Scope<'p> {
         let module = &self.project.modules[path];
         for file in &module.files {
             for statement in &file.ast.statements {
-                if let Some((n, _, span)) = top_level_name(statement) {
-                    if n == name {
-                        return (file, span);
-                    }
+                if let Some((n, _, span)) = top_level_name(statement)
+                    && n == name
+                {
+                    return (file, span);
                 }
-                if let Statement::Use(u) = statement {
-                    if u.capability.text == name {
-                        return (file, u.capability.span);
-                    }
+                if let Statement::Use(u) = statement
+                    && u.capability.text == name
+                {
+                    return (file, u.capability.span);
                 }
                 if let Statement::Import(i) = statement {
                     let alias = i.alias.as_ref().map(|a| a.text.as_str());
@@ -435,7 +437,9 @@ impl<'p> Scope<'p> {
                     _ => Err(GraphError::at(
                         file,
                         path.span,
-                        format!("'{dotted}' names more than one module or package; write 'import module' or 'import package'"),
+                        format!(
+                            "'{dotted}' names more than one module or package; write 'import module' or 'import package'"
+                        ),
                     )),
                 }
             }

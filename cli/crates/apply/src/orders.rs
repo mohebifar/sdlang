@@ -5,14 +5,14 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use sdlang_canon::{canonical, digest, GraphDocuments};
+use sdlang_canon::{GraphDocuments, canonical, digest};
 use sdlang_graph::loader::Project;
 use sdlang_graph::scope::{Owner, Scope};
-use sdlang_plan::materialise::{kind_body, Materialisation};
-use sdlang_plan::state::{consumed_for, file_digest, StateRecord, Store};
+use sdlang_plan::materialise::{Materialisation, kind_body};
+use sdlang_plan::state::{StateRecord, Store, consumed_for, file_digest};
 use sdlang_syntax::ast::{Block, Exportable, Expr, MemberValue, Statement};
 use sdlang_syntax::strings::Part;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::error::AResult;
 use crate::evidence::Requirement;
@@ -165,10 +165,10 @@ fn collect_expr(e: &Expr, out: &mut Vec<Vec<String>>) {
             .for_each(|f| collect_expr(&f.field.value, out)),
         Expr::String(s) => {
             for p in &s.parts {
-                if let Part::Mention(m) = p {
-                    if m != "self" {
-                        out.push(m.split('.').map(String::from).collect());
-                    }
+                if let Part::Mention(m) = p
+                    && m != "self"
+                {
+                    out.push(m.split('.').map(String::from).collect());
                 }
             }
         }
@@ -322,15 +322,15 @@ fn allowed_imports(env: &Env, decl: &Value) -> Vec<Value> {
             continue;
         }
         for f in &s.members {
-            if let (true, MemberValue::Field(field)) = (f.name.text == "imports", &f.value) {
-                if let Expr::List { items, .. } = &field.value {
-                    for i in items {
-                        if let Expr::String(lit) = i {
-                            out.push(json!({
+            if let (true, MemberValue::Field(field)) = (f.name.text == "imports", &f.value)
+                && let Expr::List { items, .. } = &field.value
+            {
+                for i in items {
+                    if let Expr::String(lit) = i {
+                        out.push(json!({
                                 "module": sdlang_graph::scope::lit_text(lit), "exports": ["*"], "mode": "runtime",
                                 "via": format!("ambient:{}", crate::checks::kind_short(decl["kind"].as_str().unwrap_or_default())),
                             }));
-                        }
                     }
                 }
             }
@@ -760,10 +760,15 @@ pub fn render_work_order(
         } else {
             format!(
                 ", or {}, which a person edited by hand and whose bytes stay as they are",
-                protected.iter().map(|p| format!("`{p}`")).collect::<Vec<_>>().join(", ")
+                protected
+                    .iter()
+                    .map(|p| format!("`{p}`"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
             )
         },
-        order["attempt"]["number"], order["attempt"]["max"]
+        order["attempt"]["number"],
+        order["attempt"]["max"]
     );
     let previous = order["attempt"]["previous"]
         .as_array()
@@ -884,7 +889,10 @@ pub fn render_work_order(
         at(worktree, order["result_path"].as_str().unwrap_or("")),
         at(
             worktree,
-            &format!(".spec/run/{}/order.json", order["dispatch"].as_str().unwrap_or(""))
+            &format!(
+                ".spec/run/{}/order.json",
+                order["dispatch"].as_str().unwrap_or("")
+            )
         )
     );
     s

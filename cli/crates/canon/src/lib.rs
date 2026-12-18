@@ -11,8 +11,8 @@
 pub mod canonical_json;
 pub mod projections;
 
-pub use canonical_json::{canonical, digest, digest_bytes, digest_text, CanonError};
+pub use canonical_json::{CanonError, canonical, digest, digest_bytes, digest_text};
 pub use projections::{
-    documents, projections, public_documents, public_hashes, Documents, GraphDocuments, GraphError,
-    Projections,
+    Documents, GraphDocuments, GraphError, Projections, documents, projections, public_documents,
+    public_hashes,
 };

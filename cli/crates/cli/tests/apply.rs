@@ -160,10 +160,12 @@ fn agents_use_the_mcp_server() {
         hello["get_task"]["subjects"][0]["obligations"],
         serde_json::json!(["verify", "review"])
     );
-    assert!(hello["own_public"]["hash"]
-        .as_str()
-        .unwrap()
-        .starts_with("sha256:"));
+    assert!(
+        hello["own_public"]["hash"]
+            .as_str()
+            .unwrap()
+            .starts_with("sha256:")
+    );
     assert_eq!(hello["missing"]["error"], "not_found");
     assert_eq!(hello["validate"]["valid"], true, "{}", hello["validate"]);
     // A file outside the subject is allowed, with a note; the spec is protected.

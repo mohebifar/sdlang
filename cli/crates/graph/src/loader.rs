@@ -75,10 +75,10 @@ fn read_text(path: &Path, overlay: &Overlay) -> std::io::Result<String> {
     if let Some(text) = overlay.get(path) {
         return Ok(text.clone());
     }
-    if !overlay.is_empty() {
-        if let Some(text) = fs::canonicalize(path).ok().and_then(|p| overlay.get(&p)) {
-            return Ok(text.clone());
-        }
+    if !overlay.is_empty()
+        && let Some(text) = fs::canonicalize(path).ok().and_then(|p| overlay.get(&p))
+    {
+        return Ok(text.clone());
     }
     fs::read_to_string(path)
 }
@@ -189,7 +189,7 @@ fn load_package(root: &Path, id: String, dir: &Path, overlay: &Overlay) -> GResu
                     &manifest,
                     other.span(),
                     "package.sd holds one package header and nothing else",
-                ))
+                ));
             }
         }
     }
@@ -243,7 +243,7 @@ fn load_package(root: &Path, id: String, dir: &Path, overlay: &Overlay) -> GResu
             (other, _) => {
                 return Err(bad(&format!(
                     "unknown package field `{other}`; a package header has entry, skills, provides, options and migrations"
-                )))
+                )));
             }
         }
     }

@@ -12,7 +12,7 @@ use sdlang_syntax::ast::{Block, Exportable, Expr, File, MemberValue, Record, Sta
 use sdlang_syntax::lexer::{self, TokenKind};
 use sdlang_syntax::strings::StringKind;
 
-use crate::analysis::{statement_parts, Analysis, Def, Sym};
+use crate::analysis::{Analysis, Def, Sym, statement_parts};
 use crate::docs;
 use crate::text::path_to_url;
 
@@ -174,10 +174,10 @@ fn member_hover(a: &Analysis, m: &crate::analysis::MemberOcc) -> Option<String> 
             s.push_str(&format!("\n\n{doc}"));
         }
         // A package kind's own definition of the field.
-        if let Some(def) = m.kind.as_ref().and_then(|k| a.defs.get(k)) {
-            if let Some(src) = kind_field_source(a, def, name) {
-                s.push_str(&format!("\n\n```sdlang\n{src}\n```"));
-            }
+        if let Some(def) = m.kind.as_ref().and_then(|k| a.defs.get(k))
+            && let Some(src) = kind_field_source(a, def, name)
+        {
+            s.push_str(&format!("\n\n```sdlang\n{src}\n```"));
         }
         return Some(s);
     }
@@ -248,10 +248,11 @@ pub fn references(a: &Analysis, file: usize, offset: usize, include_decl: bool) 
         .filter(|o| o.sym == sym && (include_decl || !o.def))
         .filter_map(|o| occ_location(a, o.file, o.span))
         .collect();
-    if include_decl && !a.occs.iter().any(|o| o.sym == sym && o.def) {
-        if let Some(l) = a.defs.get(&sym).and_then(|d| location(a, d)) {
-            out.insert(0, l);
-        }
+    if include_decl
+        && !a.occs.iter().any(|o| o.sym == sym && o.def)
+        && let Some(l) = a.defs.get(&sym).and_then(|d| location(a, d))
+    {
+        out.insert(0, l);
     }
     out
 }
@@ -773,11 +774,31 @@ const STATEMENTS: &[&str] = &[
 ];
 
 const SNIPPETS: &[(&str, &str, &str)] = &[
-    ("action", "action ${1:name} {\n  summary: \"$2\"\n  input: { $3 }\n  output: { $4 }\n  expect {\n    ${5:key}: \"$6\"\n  }\n}", "An action with input, output and a requirement"),
-    ("entity", "entity ${1:Name} {\n  summary: \"$2\"\n  fields {\n    id: uuid @id\n    $3\n  }\n}", "An entity with an id field"),
-    ("lib", "lib ${1:name} {\n  summary: \"$2\"\n  exports: [\"$3\"]\n}", "A lib"),
-    ("rule", "rule ${1:name} {\n  applies_to: select ${2:action}\n  prompt: \"\"\"\n    $3\n  \"\"\"\n}", "A rule"),
-    ("module", "module {\n  summary: \"$1\"\n}", "A module header"),
+    (
+        "action",
+        "action ${1:name} {\n  summary: \"$2\"\n  input: { $3 }\n  output: { $4 }\n  expect {\n    ${5:key}: \"$6\"\n  }\n}",
+        "An action with input, output and a requirement",
+    ),
+    (
+        "entity",
+        "entity ${1:Name} {\n  summary: \"$2\"\n  fields {\n    id: uuid @id\n    $3\n  }\n}",
+        "An entity with an id field",
+    ),
+    (
+        "lib",
+        "lib ${1:name} {\n  summary: \"$2\"\n  exports: [\"$3\"]\n}",
+        "A lib",
+    ),
+    (
+        "rule",
+        "rule ${1:name} {\n  applies_to: select ${2:action}\n  prompt: \"\"\"\n    $3\n  \"\"\"\n}",
+        "A rule",
+    ),
+    (
+        "module",
+        "module {\n  summary: \"$1\"\n}",
+        "A module header",
+    ),
 ];
 
 fn completion(

@@ -12,5 +12,5 @@ pub mod state;
 
 pub use error::PlanError;
 pub use planner::{
-    pending_imports, plan, write_pending_imports, Acquisition, PlanInputs, PENDING_IMPORTS,
+    Acquisition, PENDING_IMPORTS, PlanInputs, pending_imports, plan, write_pending_imports,
 };

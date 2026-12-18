@@ -14,7 +14,7 @@ pub mod parser;
 pub mod strings;
 
 pub use ast::File;
-pub use parser::{parse, ParseError};
+pub use parser::{ParseError, parse};
 
 /// Normalises line endings, then parses. Spans refer to the normalised text, so a
 /// caller that renders diagnostics should normalise with [`lexer::normalize`] itself

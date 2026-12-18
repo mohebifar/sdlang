@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use sdlang_graph::loader::{Package, Project};
-use sdlang_graph::schema::{package_kind, FieldType};
+use sdlang_graph::schema::{FieldType, package_kind};
 use sdlang_graph::scope::lit_text;
 use sdlang_syntax::ast::{Block, Exportable, Expr, MemberValue, Statement};
 use sdlang_syntax::strings::Part;
@@ -144,7 +144,7 @@ pub fn expand(
             Part::Mention(m) => {
                 return Err(PlanError::new(format!(
                     "{address}: output template mentions @{{{m}}}"
-                )))
+                )));
             }
             Part::Interp(field) => match field.as_str() {
                 "meta.name" => raw.push_str(&name),
@@ -161,7 +161,7 @@ pub fn expand(
                         _ => {
                             return Err(PlanError::new(format!(
                                 "{address}: output template needs scalar field '{f}'"
-                            )))
+                            )));
                         }
                     };
                     raw.push_str(&text);
@@ -272,12 +272,12 @@ pub fn materialise(project: &Project, graph: &Value) -> PResult<BTreeMap<String,
             m.roots = templates(source.body, "creates", decl, &source.route_fields, true)?;
             m.generator = generator(source.body);
         }
-        if decl["kind"] == "core:lib" {
-            if let Some(path) = decl["fields"]["path"].as_str() {
-                let path = normalise(path, false)
-                    .map_err(|why| PlanError::new(format!("{address}: path '{path}' {why}")))?;
-                m.slots.insert("main".into(), path);
-            }
+        if decl["kind"] == "core:lib"
+            && let Some(path) = decl["fields"]["path"].as_str()
+        {
+            let path = normalise(path, false)
+                .map_err(|why| PlanError::new(format!("{address}: path '{path}' {why}")))?;
+            m.slots.insert("main".into(), path);
         }
         for path in m.slots.values() {
             if let Some(other) = claims.insert(path.clone(), address.clone()) {

@@ -5,16 +5,16 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use sdlang_canon::{digest, documents, GraphDocuments};
+use sdlang_canon::{GraphDocuments, digest, documents};
 use sdlang_graph::loader::Project;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
-use crate::compat::{classify, Compatibility};
+use crate::compat::{Compatibility, classify};
 use crate::error::{PResult, PlanError};
-use crate::materialise::{materialise, Materialisation};
+use crate::materialise::{Materialisation, materialise};
 use crate::state::{
-    applied_graph_digest, declarations, file_digest, member_hashes, StateRecord, Store, OBSERVING,
-    ORDERING,
+    OBSERVING, ORDERING, StateRecord, Store, applied_graph_digest, declarations, file_digest,
+    member_hashes,
 };
 
 /// What `sdc plan` reads besides the files under the project root.
@@ -652,10 +652,11 @@ pub fn plan(inputs: &PlanInputs) -> PResult<Value> {
     for (&address, decl) in &decls {
         for edge in decl["edges"].as_array().into_iter().flatten() {
             let relation = edge["relation"].as_str().unwrap_or_default();
-            if let Some(target) = edge["target"].as_str() {
-                if ORDERING.contains(&relation) && decls.contains_key(target) {
-                    dependents.entry(target).or_default().insert(address);
-                }
+            if let Some(target) = edge["target"].as_str()
+                && ORDERING.contains(&relation)
+                && decls.contains_key(target)
+            {
+                dependents.entry(target).or_default().insert(address);
             }
         }
     }
@@ -1013,10 +1014,10 @@ pub fn plan(inputs: &PlanInputs) -> PResult<Value> {
         entries_out.push(out);
     }
 
-    if inputs.acquire.is_some_and(|a| !a.is_empty()) {
-        if let Some(d) = file_digest(inputs.root, PENDING_IMPORTS)? {
-            fingerprints.insert(PENDING_IMPORTS.to_string(), d);
-        }
+    if inputs.acquire.is_some_and(|a| !a.is_empty())
+        && let Some(d) = file_digest(inputs.root, PENDING_IMPORTS)?
+    {
+        fingerprints.insert(PENDING_IMPORTS.to_string(), d);
     }
     let binding = json!({
         "baseline_commit": inputs.baseline_commit,

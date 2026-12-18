@@ -86,16 +86,16 @@ pub fn specifiers(text: &str) -> Vec<String> {
         if after_dot {
             continue;
         }
-        if word("from") || word("import") {
-            if let Some(Tok::Str(s)) = next {
-                out.push(s.clone());
-                continue;
-            }
+        if (word("from") || word("import"))
+            && let Some(Tok::Str(s)) = next
+        {
+            out.push(s.clone());
+            continue;
         }
-        if word("import") || word("require") {
-            if let (Some(Tok::Punct('(')), Some(Tok::Str(s))) = (next, after) {
-                out.push(s.clone());
-            }
+        if (word("import") || word("require"))
+            && let (Some(Tok::Punct('(')), Some(Tok::Str(s))) = (next, after)
+        {
+            out.push(s.clone());
         }
     }
     out

@@ -4,7 +4,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 use sdlang_syntax::ast::Span;
-use sdlang_syntax::{diagnostics, ParseError};
+use sdlang_syntax::{ParseError, diagnostics};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GraphError {

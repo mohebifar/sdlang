@@ -8,7 +8,7 @@ file formats will change.
 
 ## 1. Install sdc
 
-Until the first release is published, build it from this repository (Rust 1.89 or later):
+Until the first release is published, build it from this repository (Rust 1.100 or later):
 
 ```bash
 cargo install --path cli/crates/cli

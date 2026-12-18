@@ -11,4 +11,4 @@ pub mod ownership;
 pub mod rerun;
 
 pub use error::GateError;
-pub use findings::{check, CheckOptions, Finding};
+pub use findings::{CheckOptions, Finding, check};
